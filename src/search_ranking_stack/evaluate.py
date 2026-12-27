@@ -9,7 +9,6 @@ Computes standard IR metrics using pytrec_eval:
 ESCI uses graded relevance: Exact=3, Substitute=2, Complement=1, Irrelevant=0
 """
 
-import numpy as np
 import pytrec_eval
 from rich.console import Console
 
@@ -42,27 +41,16 @@ def evaluate(
     if metrics is None:
         metrics = EVAL_METRICS
 
-    # Filter qrels to only queries that have results
-    filtered_qrels = {qid: rels for qid, rels in qrels.items() if qid in results}
-
-    # Create evaluator
-    evaluator = pytrec_eval.RelevanceEvaluator(filtered_qrels, metrics)
-
-    # Evaluate
-    per_query_scores = evaluator.evaluate(results)
-
-    # Compute averages
-    avg_scores: dict[str, float] = {}
-    for metric in metrics:
-        # pytrec_eval uses slightly different key names
-        # e.g., ndcg_cut_10 stays as ndcg_cut_10
-        scores = [s[metric] for s in per_query_scores.values() if metric in s]
-        if scores:
-            avg_scores[metric] = float(np.mean(scores))
-        else:
-            avg_scores[metric] = 0.0
-
-    return avg_scores
+    missing = sum(not results.get(qid) for qid in qrels)
+    if missing:
+        console.print(f"{missing} judged queries have no results and count as zero.")
+    scores = pytrec_eval.RelevanceEvaluator(qrels, metrics).evaluate(results)
+    return {
+        metric: sum(scores.get(qid, {}).get(metric, 0.0) for qid in qrels) / len(qrels)
+        if qrels
+        else 0.0
+        for metric in metrics
+    }
 
 
 def analyze_label_ranking(

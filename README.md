@@ -1,5 +1,14 @@
 # Search Ranking Stack
 
+![Measure how reranking changes product search. Product queries, ranking, comparison.](docs/workflow.svg)
+
+With [uv](https://docs.astral.sh/uv/) and Make, run these commands from the repository root. Python 3.14 is the default.
+
+```sh
+make setup
+make test
+```
+
 > Build a modern search ranking stack from BM25 to LLM reranking, measuring NDCG@10 on the **Amazon ESCI product search benchmark**.
 
 ![Metrics Comparison](results/metrics_comparison.png)
