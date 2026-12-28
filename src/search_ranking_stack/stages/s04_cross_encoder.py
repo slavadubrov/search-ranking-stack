@@ -68,7 +68,7 @@ def run_cross_encoder(
         f"\n[bold cyan]Stage 2: Cross-Encoder Reranking ({CROSS_ENCODER_MODEL})[/bold cyan]"
     )
     console.print("  Loading cross-encoder model...")
-    model = CrossEncoder(CROSS_ENCODER_MODEL)
+    model = CrossEncoder(CROSS_ENCODER_MODEL, revision="7b0235231ca2674cb8ca8f022859a6eba2b1c968")
     console.print(f"  Reranking top-{top_k_rerank} candidates per query...")
 
     reranked_results: dict[str, dict[str, float]] = {}

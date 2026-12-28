@@ -53,7 +53,9 @@ def main():
 
     # 1. Load from HuggingFace (streams ~2.5GB, caches locally)
     console.print("Loading Amazon ESCI dataset from HuggingFace...")
-    ds = load_dataset(ESCI_HF_DATASET, split="train")  # tasksource/esci has single split
+    ds = load_dataset(
+        ESCI_HF_DATASET, revision="8113b17a5d4099e20243282c926f1bc1a08a4d13", split="train"
+    )  # tasksource/esci has single split
     df = ds.to_pandas()
 
     # 2. Filter to English locale
