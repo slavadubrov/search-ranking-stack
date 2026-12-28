@@ -40,7 +40,9 @@ def run_dense(
     )
 
     # Load model
-    model = SentenceTransformer(BI_ENCODER_MODEL)
+    model = SentenceTransformer(
+        BI_ENCODER_MODEL, revision="1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+    )
 
     doc_ids = list(data.corpus.keys())
     doc_texts = [data.corpus[doc_id] for doc_id in doc_ids]
