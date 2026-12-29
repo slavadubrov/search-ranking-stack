@@ -22,11 +22,12 @@ git clone https://github.com/slavadubrov/search-ranking-stack.git
 cd search-ranking-stack
 uv sync
 uv run download-data                   # writes a sample of 24 MB
-uv run run-all --query "zenphone 6"    # follows one query, 10 seconds
+uv run run-all --query "zenphone 6"    # follows one query, 10 to 20 seconds
 uv run run-all                         # scores all 500 queries, 90 seconds
 ```
 
-The times are from an Apple M5 Max. On its CPU alone, the last command takes 12 minutes.
+The times are from an Apple M5 Max. On its CPU alone, the last command takes 12 minutes. It replaces the files in `results/`. Add
+`--out FOLDER` to keep them.
 
 `--query` prints the rank of each product after each stage. These are the first lines, and `-` means "not among the 100 results":
 
@@ -104,8 +105,8 @@ qrels.jsonl     {"query_id": "q1", "product_id": "p1", "relevance": 3}
 uv run run-all --data my_shop --out my_results
 ```
 
-`--out` also keeps the committed files in `results/` unchanged. The models and the numbers of products per stage are in
-[`config.py`](src/search_ranking_stack/config.py). To see the effect of a change, compare `per_query_ndcg.json` from before and after.
+The models and the numbers of products per stage are in [`config.py`](src/search_ranking_stack/config.py). To see the effect of a change,
+compare `per_query_ndcg.json` from before and after.
 
 ## Limits
 
