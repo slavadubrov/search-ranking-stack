@@ -53,6 +53,10 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
 
+[tool.pyrefly]
+preset = "basic"
+python-version = "3.12"
+
 [tool.skylos]
 # Local files that are not in Git.
 exclude = [".env", ".env.*", ".skylos"]
