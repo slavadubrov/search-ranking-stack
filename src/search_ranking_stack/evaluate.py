@@ -1,113 +1,76 @@
 """
-Evaluation module for search ranking.
+Score a ranking against the labels.
 
-Computes standard IR metrics using pytrec_eval:
-- NDCG@10: Normalized Discounted Cumulative Gain (primary metric)
-- MRR: Mean Reciprocal Rank of the first result with relevance > 0, over up to 100 results
-- Recall@100: Coverage of retrieval stage
+- NDCG@10: are the best products at the top of the first ten? 1.0 is the best possible order.
+- MRR: 1 / rank of the first product with a grade above 0, among up to 100 results.
+- Recall@100: the share of the products with a grade above 0 that are among the 100 results.
 
-ESCI uses graded relevance: Exact=3, Substitute=2, Complement=1, Irrelevant=0
+A product without a label counts as grade 0. A query without results counts as 0.
 """
+
+from collections import Counter
 
 import pytrec_eval
 from rich.console import Console
 
 from .config import ESCI_LABEL_MAP, EVAL_METRICS
+from .data_loader import Ranking
+from .stages.s04_cross_encoder import sorted_candidates
 
 console = Console()
 
-# Reverse mapping for display
-ESCI_LABEL_NAMES = {v: k for k, v in ESCI_LABEL_MAP.items()}
+NOT_JUDGED = "Not judged"
+LABEL_NAMES = {grade: label for label, grade in ESCI_LABEL_MAP.items()}
 
 
 def evaluate(
-    qrels: dict[str, dict[str, int]],
-    results: dict[str, dict[str, float]],
-    metrics: set[str] | None = None,
+    qrels: dict[str, dict[str, int]], results: Ranking, metrics: set[str] | None = None
 ) -> dict[str, float]:
+    """Return the mean of each metric over all judged queries.
+
+    `metrics` holds names of pytrec_eval. The default is NDCG@10, MRR and Recall@100.
     """
-    Evaluate search results against relevance judgments.
-
-    Args:
-        qrels: Ground truth relevance judgments
-               {query_id: {doc_id: relevance_score}}
-        results: Search results to evaluate
-                 {query_id: {doc_id: score}}
-        metrics: Set of pytrec_eval metric names (default: NDCG@10, MRR, Recall@100)
-
-    Returns:
-        Dictionary of metric_name → average_score
-    """
-    if metrics is None:
-        metrics = EVAL_METRICS
-
-    missing = sum(not results.get(qid) for qid in qrels)
+    metrics = metrics or EVAL_METRICS
+    missing = sum(not results.get(query_id) for query_id in qrels)
     if missing:
         console.print(f"{missing} judged queries have no results and count as zero.")
+
     scores = pytrec_eval.RelevanceEvaluator(qrels, metrics).evaluate(results)
     return {
-        metric: sum(scores.get(qid, {}).get(metric, 0.0) for qid in qrels) / len(qrels)
-        if qrels
-        else 0.0
-        for metric in metrics
+        metric: sum(scores.get(query_id, {}).get(metric, 0.0) for query_id in qrels)
+        / max(len(qrels), 1)
+        for metric in sorted(metrics)
     }
 
 
+def ndcg_per_query(qrels: dict[str, dict[str, int]], results: Ranking) -> dict[str, float]:
+    """Return NDCG@10 of each judged query."""
+    scores = pytrec_eval.RelevanceEvaluator(qrels, {"ndcg_cut_10"}).evaluate(results)
+    return {query_id: scores.get(query_id, {}).get("ndcg_cut_10", 0.0) for query_id in qrels}
+
+
+def count_changes(before: dict[str, float], after: dict[str, float]) -> tuple[int, int, int]:
+    """Return how many queries got a better score, the same score and a worse score."""
+    differences = [after[query_id] - before[query_id] for query_id in before]
+    better = sum(d > 1e-9 for d in differences)
+    worse = sum(d < -1e-9 for d in differences)
+    return better, len(differences) - better - worse, worse
+
+
+def label_name(grades: dict[str, int], product_id: str) -> str:
+    """Return the label of a product for one query, or "Not judged"."""
+    return LABEL_NAMES[grades[product_id]] if product_id in grades else NOT_JUDGED
+
+
 def analyze_label_ranking(
-    qrels: dict[str, dict[str, int]],
-    results: dict[str, dict[str, float]],
-    top_k: int = 10,
+    qrels: dict[str, dict[str, int]], results: Ranking, top_k: int = 10
 ) -> dict[str, float]:
-    """
-    Analyze what fraction of top-K results are Exact/Substitute/Complement/Irrelevant.
-
-    This is an ESCI-specific analysis that shows how each stage progressively
-    pushes Exact matches to the top.
-
-    Args:
-        qrels: Ground truth with graded relevance (E=3, S=2, C=1, I=0)
-        results: Search results {query_id: {doc_id: score}}
-        top_k: Number of top results to analyze per query
-
-    Returns:
-        Dictionary with label names as keys and fractions as values
-    """
-    counts = {"Exact": 0, "Substitute": 0, "Complement": 0, "Irrelevant": 0}
-    total = 0
-
-    for qid, ranking in results.items():
-        if qid not in qrels:
-            continue
-
-        # Sort by score descending and take top-k
-        sorted_docs = sorted(ranking.items(), key=lambda x: -x[1])[:top_k]
-
-        for pid, _ in sorted_docs:
-            rel = qrels.get(qid, {}).get(pid, 0)
-            label_name = ESCI_LABEL_NAMES.get(rel, "Irrelevant")
-            counts[label_name] += 1
-            total += 1
-
-    if total == 0:
-        return {name: 0.0 for name in counts}
-
-    return {name: count / total for name, count in counts.items()}
-
-
-def format_metrics(metrics: dict[str, float]) -> str:
-    """Format metrics for console output."""
-    parts = []
-    for name, value in metrics.items():
-        # Clean up metric name for display
-        display_name = name.replace("_cut_", "@").replace("_", " ").upper()
-        if display_name == "RECIP RANK":
-            display_name = "MRR"
-        elif display_name == "RECALL 100":
-            display_name = "Recall@100"
-        parts.append(f"{display_name}: {value:.4f}")
-    return " | ".join(parts)
-
-
-def print_metrics(stage_name: str, metrics: dict[str, float]):
-    """Print metrics with formatting."""
-    console.print(f"  [green]→[/green] {format_metrics(metrics)}")
+    """Return the share of each label among the first `top_k` products of all queries."""
+    counts = Counter(
+        label_name(grades, product_id)
+        for query_id, grades in qrels.items()
+        for product_id, _ in sorted_candidates(results.get(query_id, {}), top_k)
+    )
+    return {
+        label: counts[label] / max(counts.total(), 1) for label in [*ESCI_LABEL_MAP, NOT_JUDGED]
+    }
