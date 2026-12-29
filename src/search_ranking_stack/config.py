@@ -23,7 +23,7 @@ ESCI_LABEL_MAP = {"Exact": 3, "Substitute": 2, "Complement": 1, "Irrelevant": 0}
 BI_ENCODER_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 CROSS_ENCODER_MODEL = "cross-encoder/ms-marco-MiniLM-L12-v2"
 LLM_MODEL_LOCAL = "Qwen/Qwen2.5-1.5B-Instruct"
-LLM_MODEL_API = "claude-haiku-4-5-20251001"
+LLM_MODEL_API = "claude-haiku-5-5"
 
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")

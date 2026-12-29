@@ -150,9 +150,13 @@ def _api_generate() -> Callable[[str], str]:
 
     def generate(prompt: str) -> str:
         response = client.messages.create(
-            model=LLM_MODEL_API, max_tokens=100, messages=[{"role": "user", "content": prompt}]
+            model=LLM_MODEL_API,
+            max_tokens=2000,  # the model thinks before it answers, and this counts too
+            output_config={"effort": "low"},
+            messages=[{"role": "user", "content": prompt}],
         )
-        return response.content[0].text
+        # A refused request has no text. It then counts as an unusable answer.
+        return "".join(block.text for block in response.content if block.type == "text")
 
     return generate
 

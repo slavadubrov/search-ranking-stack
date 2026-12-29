@@ -25,7 +25,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-api = ["anthropic>=0.34"]
+api = ["anthropic>=2.0"]
 llm = ["accelerate>=0.33", "transformers>=5.0"]
 notebook = ["jupyterlab>=4.0"]
 

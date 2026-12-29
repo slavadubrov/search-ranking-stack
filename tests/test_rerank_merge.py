@@ -1,6 +1,13 @@
+import sys
+from types import SimpleNamespace
+
 from search_ranking_stack.stages.s03_hybrid_rrf import reciprocal_rank_fusion
 from search_ranking_stack.stages.s04_cross_encoder import merge_head_and_tail
-from search_ranking_stack.stages.s05_llm_rerank import _create_listwise_prompt, _parse_ranking
+from search_ranking_stack.stages.s05_llm_rerank import (
+    _api_generate,
+    _create_listwise_prompt,
+    _parse_ranking,
+)
 
 
 def test_fusion_prefers_a_product_in_both_lists():
@@ -26,6 +33,23 @@ def test_parser_rejects_missing_duplicate_and_out_of_range_ids():
     assert _parse_ranking("[2], [2], [1]", 3) is None
     assert _parse_ranking("[2], [1], [4]", 3) is None
     assert _parse_ranking("no ranking", 3) is None
+
+
+def test_claude_answer_can_start_with_a_thinking_block(monkeypatch):
+    thinking, text = SimpleNamespace(type="thinking"), SimpleNamespace(type="text", text="[2], [1]")
+    replies = [[thinking, text], []]  # the second one is a refused request
+
+    class Client:
+        def __init__(self, **_):
+            self.messages = self
+
+        def create(self, **_):
+            return SimpleNamespace(content=replies.pop(0))
+
+    monkeypatch.setitem(sys.modules, "anthropic", SimpleNamespace(Anthropic=Client))
+    generate = _api_generate()
+    assert _parse_ranking(generate("..."), 2) == [1, 0]
+    assert _parse_ranking(generate("..."), 2) is None
 
 
 def test_prompt_is_the_one_in_the_article():

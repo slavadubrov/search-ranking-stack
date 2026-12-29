@@ -86,7 +86,7 @@ uv run run-all --llm-mode ollama
 | Mode | Model | Before the first run |
 | --- | --- | --- |
 | `ollama` | `llama3.2:3b`, 2 GB, or another model in `OLLAMA_MODEL` | install [Ollama](https://ollama.com/download) and load the model |
-| `api` | Claude Haiku 4.5, about $1.50 for 500 queries (calculated) | `uv sync --extra api`, then `ANTHROPIC_API_KEY` in `.env` |
+| `api` | Claude Haiku 5.5, less than $0.70 for 500 queries (calculated) | `uv sync --extra api`, then `ANTHROPIC_API_KEY` in `.env` |
 | `local` | `Qwen/Qwen2.5-1.5B-Instruct`, a download of 3 GB | `uv sync --extra llm` |
 
 [`.env.example`](.env.example) lists the settings. The option also works together with `--query`.
