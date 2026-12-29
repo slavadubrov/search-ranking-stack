@@ -1,15 +1,7 @@
-"""
-Data loader for Amazon ESCI dataset.
-
-Loads corpus, queries, and relevance judgments from sampled JSONL files.
-The ESCI dataset uses 4-level graded relevance:
-  - Exact (E) = 3: Product satisfies all query requirements
-  - Substitute (S) = 2: Functional alternative
-  - Complement (C) = 1: Related but not what user wants
-  - Irrelevant (I) = 0: No relevance to query
-"""
+"""Load products, queries and labels from three JSONL files."""
 
 import json
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -19,79 +11,56 @@ from .config import ESCI_DIR
 
 console = Console()
 
+type Ranking = dict[
+    str, dict[str, float]
+]  # query_id → {product_id: score}, the best score is first
+
 
 @dataclass
 class ESCIData:
-    """Container for ESCI dataset components."""
+    """The products to search, the queries, and the grade of each judged product."""
 
-    corpus: dict[str, str]  # product_id → product_text
-    corpus_meta: dict[str, dict]  # product_id → {title, brand, color, ...}
+    corpus: dict[str, str]  # product_id → text that the stages read
+    corpus_meta: dict[str, dict]  # product_id → {product_title, product_brand, product_color}
     queries: dict[str, str]  # query_id → query text
-    qrels: dict[str, dict[str, int]]  # query_id → {product_id: graded_relevance}
+    qrels: dict[str, dict[str, int]]  # query_id → {product_id: grade, 3 = Exact to 0 = Irrelevant}
+    folder: Path = ESCI_DIR  # the stage with embeddings stores its vectors here
+
+
+def _rows(path: Path) -> Iterator[dict]:
+    with path.open(encoding="utf-8") as file:
+        for line in file:
+            yield json.loads(line)
 
 
 def load_esci(data_dir: str | Path | None = None) -> ESCIData:
-    """
-    Load the sampled ESCI dataset from JSONL files.
-
-    Args:
-        data_dir: Path to ESCI sample directory (default: data/esci_sample)
-
-    Returns:
-        ESCIData containing corpus, corpus_meta, queries, and qrels
+    """Load the three files from a folder. The default is the ESCI sample.
 
     Raises:
-        FileNotFoundError: If dataset not downloaded yet
+        FileNotFoundError: if the folder has no `corpus.jsonl`
     """
-    data_dir = Path(data_dir) if data_dir else ESCI_DIR
+    folder = Path(data_dir) if data_dir else ESCI_DIR
+    if not (folder / "corpus.jsonl").exists():
+        raise FileNotFoundError(f"Dataset not found at {folder}. Run: uv run download-data")
 
-    if not (data_dir / "corpus.jsonl").exists():
-        raise FileNotFoundError(f"Dataset not found at {data_dir}. Run: uv run download-data")
-
-    console.print("[bold blue]Loading ESCI dataset...[/bold blue]")
-
-    # Load corpus
-    console.print("  Loading corpus...")
     corpus: dict[str, str] = {}
     corpus_meta: dict[str, dict] = {}
+    for row in _rows(folder / "corpus.jsonl"):
+        product_id = str(row["product_id"])
+        corpus[product_id] = row["product_text"]
+        corpus_meta[product_id] = {
+            k: row.get(k) for k in ("product_title", "product_brand", "product_color")
+        }
 
-    with open(data_dir / "corpus.jsonl") as f:
-        for line in f:
-            row = json.loads(line)
-            pid = str(row["product_id"])
-            corpus[pid] = row.get("product_text", "")
-            corpus_meta[pid] = {
-                k: row.get(k) for k in ["product_title", "product_brand", "product_color"]
-            }
+    queries = {str(row["query_id"]): row["query"] for row in _rows(folder / "queries.jsonl")}
 
-    console.print(f"  [green]✓[/green] Loaded {len(corpus):,} products")
-
-    # Load queries
-    console.print("  Loading queries...")
-    queries: dict[str, str] = {}
-
-    with open(data_dir / "queries.jsonl") as f:
-        for line in f:
-            row = json.loads(line)
-            queries[str(row["query_id"])] = row["query"]
-
-    console.print(f"  [green]✓[/green] Loaded {len(queries):,} queries")
-
-    # Load qrels (graded: E=3, S=2, C=1, I=0)
-    console.print("  Loading relevance judgments...")
     qrels: dict[str, dict[str, int]] = {}
+    for row in _rows(folder / "qrels.jsonl"):
+        qrels.setdefault(str(row["query_id"]), {})[str(row["product_id"])] = int(row["relevance"])
 
-    with open(data_dir / "qrels.jsonl") as f:
-        for line in f:
-            row = json.loads(line)
-            qid = str(row["query_id"])
-            pid = str(row["product_id"])
-            rel = int(row["relevance"])
-            qrels.setdefault(qid, {})[pid] = rel
-
-    total_judgments = sum(len(v) for v in qrels.values())
+    labels = sum(len(grades) for grades in qrels.values())
     console.print(
-        f"  [green]✓[/green] Loaded {total_judgments:,} judgments for {len(qrels):,} queries"
+        f"{folder}: {len(corpus):,} products, {len(queries):,} queries, {labels:,} labels",
+        soft_wrap=True,
     )
-
-    return ESCIData(corpus=corpus, corpus_meta=corpus_meta, queries=queries, qrels=qrels)
+    return ESCIData(corpus, corpus_meta, queries, qrels, folder)

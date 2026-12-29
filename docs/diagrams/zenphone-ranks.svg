@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="610" viewBox="0 0 840 610" role="img" preserveAspectRatio="xMidYMid meet" data-visual-system="byte-diagram-v2" data-theme="light" aria-labelledby="search-ranking-zenphone-title search-ranking-zenphone-desc" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
+<title id="search-ranking-zenphone-title">“zenphone 6”: BM25 misses the phone, the cross-encoder puts it first</title><desc id="search-ranking-zenphone-desc">Rank of three products for the search zenphone 6 after each of the five stages. The phone, an Exact match: not among the 100 results of BM25, then 9, 23, 1, 1. A case for the phone, a Complement: 2, 6, 1, 5, 9. A pack of six plastic folders, not judged: 1 in BM25, not among the 100 results of the embeddings, then 9, 26, 26. NDCG at 10 of this query: 0.06, 0.52, 0.16, 0.72, 0.72. Rank fusion prefers the case, because it is in both lists.</desc>
+<style data-visual-system="byte-diagram-v2">* { animation: none !important; }</style>
+<defs><marker id="search-ranking-zenphone-arrow-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#17211B"/></marker><marker id="search-ranking-zenphone-arrow-fail" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#F2148E"/></marker></defs>
+<rect width="840" height="610" rx="14" fill="#F7F7F4"/>
+<text x="32" y="48" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="20" font-weight="700" fill="#17211B">“zenphone 6”: BM25 misses the phone, the cross-encoder puts it first</text>
+<text x="32" y="78" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">Rank of three products after each of the five stages. No product text contains the word “zenphone”.</text>
+<text x="130" y="116" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B" text-anchor="middle">BM25</text>
+<text x="130" y="135" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="middle">finds only</text><text x="130" y="151" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="middle">the word “6”</text>
+<text x="248" y="116" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B" text-anchor="middle">Embeddings</text>
+<text x="248" y="135" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="middle">compare the</text><text x="248" y="151" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="middle">meaning</text>
+<text x="366" y="116" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B" text-anchor="middle">Rank fusion</text>
+<text x="366" y="135" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="middle">prefers products</text><text x="366" y="151" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="middle">in both lists</text>
+<text x="484" y="116" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B" text-anchor="middle">Cross-encoder</text>
+<text x="484" y="135" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="middle">reads query and</text><text x="484" y="151" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="middle">text together</text>
+<text x="602" y="116" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B" text-anchor="middle">LLM</text>
+<text x="602" y="135" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="middle">puts the first 10</text><text x="602" y="151" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E" text-anchor="middle">in a new order</text>
+<rect x="32" y="168" width="592" height="214.21304866719305" rx="8" fill="#F2F2F5" stroke="none" stroke-width="1.5"/>
+<text x="44" y="199" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E">the first</text><text x="44" y="215" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E">ten results</text>
+<rect x="32" y="474" width="592" height="44" rx="10" fill="#F7F7F4" stroke="#59645E" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="300" y="501" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E">not among the 100 results of this stage</text>
+<path d="M130 194L248 496L366 365.17595007788486L484 447.82374477961895L602 447.82374477961895" fill="none" stroke="#59645E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M130 248L248 333.58797503894243L366 194L484 319.3841171239176L602 365.17595007788486" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M130 496L248 365.17595007788486L366 438.2723456270787L484 194L602 194" fill="none" stroke="#F2148E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="130" cy="194" r="13" fill="#FFFFFF" stroke="#59645E" stroke-width="1.5"/>
+<text x="130" y="198.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="middle">1</text>
+<circle cx="248" cy="496" r="13" fill="#F7F7F4" stroke="#59645E" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="248" y="500.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="middle">–</text>
+<circle cx="366" cy="365.17595007788486" r="13" fill="#FFFFFF" stroke="#59645E" stroke-width="1.5"/>
+<text x="366" y="369.67595007788486" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="middle">9</text>
+<circle cx="484" cy="447.82374477961895" r="13" fill="#FFFFFF" stroke="#59645E" stroke-width="1.5"/>
+<text x="484" y="452.32374477961895" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="middle">26</text>
+<circle cx="602" cy="447.82374477961895" r="13" fill="#FFFFFF" stroke="#59645E" stroke-width="1.5"/>
+<text x="602" y="452.32374477961895" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="middle">26</text>
+<circle cx="130" cy="248" r="13" fill="#17211B" stroke="#17211B" stroke-width="1.5"/>
+<text x="130" y="252.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#F7F7F4" text-anchor="middle">2</text>
+<circle cx="248" cy="333.58797503894243" r="13" fill="#17211B" stroke="#17211B" stroke-width="1.5"/>
+<text x="248" y="338.08797503894243" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#F7F7F4" text-anchor="middle">6</text>
+<circle cx="366" cy="194" r="13" fill="#17211B" stroke="#17211B" stroke-width="1.5"/>
+<text x="366" y="198.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#F7F7F4" text-anchor="middle">1</text>
+<circle cx="484" cy="319.3841171239176" r="13" fill="#17211B" stroke="#17211B" stroke-width="1.5"/>
+<text x="484" y="323.8841171239176" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#F7F7F4" text-anchor="middle">5</text>
+<circle cx="602" cy="365.17595007788486" r="13" fill="#17211B" stroke="#17211B" stroke-width="1.5"/>
+<text x="602" y="369.67595007788486" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#F7F7F4" text-anchor="middle">9</text>
+<circle cx="130" cy="496" r="13" fill="#F7F7F4" stroke="#F2148E" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="130" y="500.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="middle">–</text>
+<circle cx="248" cy="365.17595007788486" r="13" fill="#F2148E" stroke="#F2148E" stroke-width="1.5"/>
+<text x="248" y="369.67595007788486" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#0C1210" text-anchor="middle">9</text>
+<circle cx="366" cy="438.2723456270787" r="13" fill="#F2148E" stroke="#F2148E" stroke-width="1.5"/>
+<text x="366" y="442.7723456270787" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#0C1210" text-anchor="middle">23</text>
+<circle cx="484" cy="194" r="13" fill="#F2148E" stroke="#F2148E" stroke-width="1.5"/>
+<text x="484" y="198.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#0C1210" text-anchor="middle">1</text>
+<circle cx="602" cy="194" r="13" fill="#F2148E" stroke="#F2148E" stroke-width="1.5"/>
+<text x="602" y="198.5" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#0C1210" text-anchor="middle">1</text>
+<text x="636" y="199" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#C50E72">ASUS ZenFone 6</text>
+<text x="636" y="217" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E">the phone itself</text><text x="636" y="234" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E">label: Exact</text>
+<text x="636" y="370.17595007788486" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B">Case for this phone</text>
+<text x="636" y="388.17595007788486" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E">label: Complement</text>
+<text x="636" y="452.82374477961895" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211B">Pack of 6 folders</text>
+<text x="636" y="470.82374477961895" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E">not judged</text>
+<text x="36" y="548" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#17211B">NDCG@10</text>
+<text x="130" y="548" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="#17211B" text-anchor="middle">0.06</text>
+<text x="248" y="548" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="#17211B" text-anchor="middle">0.52</text>
+<text x="366" y="548" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="#17211B" text-anchor="middle">0.16</text>
+<text x="484" y="548" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="#17211B" text-anchor="middle">0.72</text>
+<text x="602" y="548" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="#17211B" text-anchor="middle">0.72</text>
+<text x="636" y="548" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E">1.00 is the best order</text>
+<path d="M32 562h776" fill="none" stroke="#D8DDD9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="32" y="586" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">Rank fusion adds 1 / (60 + rank) from each list. Case: 1/62 + 1/66 = 0.031. Phone: 1/69 = 0.014.</text>
+</svg>

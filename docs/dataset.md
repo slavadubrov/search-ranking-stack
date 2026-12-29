@@ -1,132 +1,54 @@
-# The ESCI Dataset
+# The data
 
-A deep dive into the Amazon Shopping Queries Dataset — what it is, why we chose it, and how we sample it.
+## Where it comes from
 
-## What is ESCI?
+ESCI is a public dataset of Amazon Science, made for a competition at KDD 2022. For each search query, people judged a list of products.
+Each product got one of four labels, and this repository gives each label a grade:
 
-ESCI (Exact, Substitute, Complement, Irrelevant) is the **Shopping Queries Dataset** released by [Amazon Science](https://github.com/amazon-science/esci-data) for the KDD Cup 2022 competition. It contains real product search queries paired with human-judged relevance labels across four granularity levels.
+| Label | Grade | Meaning | Example for `zenphone 6` |
+| --- | --- | --- | --- |
+| Exact | 3 | fits all parts of the query | the ASUS ZenFone 6 |
+| Substitute | 2 | can do the same job | the ASUS ZenFone 5Z |
+| Complement | 1 | is used together with an exact product | a case for the ZenFone 6 |
+| Irrelevant | 0 | does not fit | this query has none |
 
-Unlike most IR benchmarks that use binary relevant/not-relevant labels, ESCI provides **graded relevance** that captures the nuance of product search: a "wireless mouse" query should rank an exact wireless mouse higher than a mouse pad (complement), even though both are technically "relevant."
+`download-data` reads [`tasksource/esci`](https://huggingface.co/datasets/tasksource/esci), a copy on Hugging Face that already
+contains the product texts. The version is fixed in [`config.py`](../src/search_ranking_stack/config.py).
 
-## Why ESCI for This Project?
+## The sample
 
-| Property | Value | Why It Matters |
-|----------|-------|----------------|
-| **Domain** | Product search | Directly relevant to e-commerce — the largest commercial search vertical |
-| **Graded relevance** | 4 levels (E/S/C/I) | Lets us use NDCG, which distinguishes good rankings from great ones |
-| **Vocabulary mismatch** | Severe | Users say "cheap laptop"; products say "budget notebook computer" — stress-tests semantic retrieval |
-| **Scale** | ~500 sampled queries | Laptop-friendly, runs in minutes, yet statistically meaningful |
-| **Credibility** | KDD Cup 2022 | Peer-reviewed benchmark used by hundreds of research teams |
+- Only the train split and only English queries (`product_locale` is `us`).
+- Only the reduced version of ESCI (`small_version` is 1). Its authors left out queries that they considered easy.
+- 500 queries, drawn at random with seed 42.
+- All products that were judged for these queries: 9,870 products and 9,984 labels, between 8 and 75 per query.
+- 41.7% of the labels are Exact, 34.5% Substitute, 4.7% Complement and 19.0% Irrelevant.
 
-## Graded Relevance Labels
+The text of a product is its title, its brand, its bullet points and the first 500 characters of its description, joined with spaces.
+The median text has 137 words.
 
-The four ESCI labels represent a spectrum of relevance, not a binary split:
+## Files
 
-| Label | Gain | Meaning | Example (Query: "wireless bluetooth headphones") |
-|-------|------|---------|--------------------------------------------------|
-| **Exact (E)** | 3 | Product satisfies all query requirements | Sony WH-1000XM5 Wireless Bluetooth Headphones |
-| **Substitute (S)** | 2 | Functional alternative — close but not exact | Wired headphones with Bluetooth adapter |
-| **Complement (C)** | 1 | Related item useful alongside the exact match | Headphone carrying case |
-| **Irrelevant (I)** | 0 | No meaningful relationship to the query | USB charging cable |
+`download-data` writes three files to `data/esci_sample/`, one JSON object per line. Your own data needs the same files. Fields in
+brackets are optional.
 
-### Why Graded Relevance Matters
+| File | Fields |
+| --- | --- |
+| `corpus.jsonl` | `product_id`, `product_text`, [`product_title`], [`product_brand`], [`product_color`] |
+| `queries.jsonl` | `query_id`, `query` |
+| `qrels.jsonl` | `query_id`, `product_id`, `relevance` from 0 to 3 |
 
-Binary relevance (relevant/not-relevant) can't distinguish these two rankings for "running shoes":
+`run-all` adds `corpus_embeddings.npz`, the stored vectors. It writes the file again when the model or the products change.
 
-- **Ranking A:** Nike Running Shoe (E), Running Socks (C), Shoe Cleaner (C)
-- **Ranking B:** Nike Running Shoe (E), Adidas Running Shoe (S), Brooks Running Shoe (S)
+## What to know before you trust a score
 
-Both have 3 "relevant" results under binary evaluation. But Ranking B is clearly better for the user — NDCG with graded relevance captures this by giving Exact and Substitute higher gain values than Complement.
+- **Many results have no label.** Each query searches all 9,870 products, but people judged only about 16 of them for it. A product
+  without a label counts as wrong. This is the case for 34% of the first ten BM25 results and for 23% after the cross-encoder.
+- **Some texts are not English.** `tasksource/esci` joins queries and products by product id only. About 1 in 100 products therefore has the
+  Spanish or Japanese text of the same product.
+- **It is not a held-out test set.** The queries come from the train split of ESCI, and models that you download may have seen them.
 
-## Dataset Schema
+## License and citation
 
-### Original HuggingFace Source
+The dataset is published under the Apache 2.0 license at [amazon-science/esci-data](https://github.com/amazon-science/esci-data).
 
-We load from [`tasksource/esci`](https://huggingface.co/datasets/tasksource/esci), a pre-joined version that merges query-product pairs with product metadata. Key fields:
-
-| Field | Description |
-|-------|-------------|
-| `query_id` | Unique query identifier |
-| `query` | Search query text |
-| `product_id` | ASIN (Amazon Standard Identification Number) |
-| `product_title` | Product listing title |
-| `product_brand` | Brand name |
-| `product_bullet_point` | Key features |
-| `product_description` | Full product description |
-| `product_color` | Color attribute |
-| `esci_label` | One of: Exact, Substitute, Complement, Irrelevant |
-| `product_locale` | Country code (us, es, jp) |
-| `small_version` | Flag for the "hard" subset |
-
-### Sampled JSONL Files
-
-After sampling, we produce three files in `data/esci_sample/`:
-
-| File | Contents | Format |
-|------|----------|--------|
-| `corpus.jsonl` | Unique products with composite `product_text` | `{product_id, product_title, product_brand, ..., product_text}` |
-| `queries.jsonl` | Unique queries | `{query_id, query}` |
-| `qrels.jsonl` | Relevance judgments | `{query_id, product_id, relevance}` |
-
-The `product_text` field concatenates title, brand, bullet points, and description (truncated to 500 chars) into a single searchable string.
-
-## Sampling Strategy
-
-We sample a laptop-friendly subset that's small enough to run in minutes but large enough for meaningful evaluation:
-
-```
-Target:    500 queries
-Seed:      42 (reproducible)
-Locale:    us (English only)
-Filter:    small_version == 1 ("hard" queries)
-Result:    500 queries, 9,870 products, 9,984 judgments
-```
-
-**Why "hard" queries?** The `small_version` flag in ESCI marks queries that are more challenging — typically ones with vocabulary mismatch, ambiguity, or many near-relevant products. These are more interesting for benchmarking because trivial queries don't differentiate ranking methods.
-
-**Why 500 queries?** This keeps a full run small: on an Apple M5 Max CPU, all five stages (including `llama3.2:3b` through Ollama) took about 17 minutes, most of it the cross-encoder. More queries add diminishing returns to metric stability.
-
-## Data Pipeline
-
-```mermaid
-flowchart LR
-    HF["HuggingFace<br/><code>tasksource/esci</code><br/>~2.5GB"] --> Filter["Filter<br/>locale=us<br/>small_version=1"]
-    Filter --> Sample["Sample<br/>500 queries<br/>seed=42"]
-    Sample --> Split["Split into<br/>3 JSONL files"]
-    Split --> Corpus["corpus.jsonl<br/>9,870 products"]
-    Split --> Queries["queries.jsonl<br/>~500 queries"]
-    Split --> Qrels["qrels.jsonl<br/>9,984 judgments"]
-
-    style HF fill:#3498db,color:white
-    style Sample fill:#e67e22,color:white
-```
-
-## Data Loading
-
-At runtime, the three JSONL files are loaded into an `ESCIData` dataclass:
-
-```python
-@dataclass
-class ESCIData:
-    corpus: dict[str, str]          # product_id → product_text
-    corpus_meta: dict[str, dict]    # product_id → {title, brand, color, ...}
-    queries: dict[str, str]         # query_id → query text
-    qrels: dict[str, dict[str, int]]  # query_id → {product_id: graded_relevance}
-```
-
-See [`src/search_ranking_stack/data_loader.py`](../src/search_ranking_stack/data_loader.py) for the loader and [`src/search_ranking_stack/data/download.py`](../src/search_ranking_stack/data/download.py) for the sampling script.
-
-## Citation
-
-```bibtex
-@article{reddy2022shopping,
-  title={Shopping Queries Dataset: A Large-Scale {ESCI} Benchmark for Improving Product Search},
-  author={Reddy, Chandan K. and Màrquez, Lluís and Valero, Fran and Rao, Nikhil and Zaragoza, Hugo and Bandyopadhyay, Sambaran and Biswas, Arnab and Xing, Anlu and Subbian, Karthik},
-  journal={arXiv preprint arXiv:2206.06588},
-  year={2022}
-}
-```
-
----
-
-*Back to [README](../README.md) | See also: [Metrics](metrics.md) for how we evaluate on this dataset*
+Reddy et al., [Shopping Queries Dataset: A Large-Scale ESCI Benchmark for Improving Product Search](https://arxiv.org/abs/2206.06588), 2022.

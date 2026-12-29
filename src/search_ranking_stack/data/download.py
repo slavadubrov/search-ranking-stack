@@ -1,20 +1,18 @@
 """
-ESCI Dataset Download & Sampling Script.
+Download the Amazon ESCI dataset and take a sample of 500 queries.
 
 Entry point: `uv run download-data`
 
-Downloads the Amazon ESCI (Shopping Queries Dataset) from HuggingFace and samples
-a laptop-friendly subset (500 queries, ~9.9K products, ~10K judgments).
-
-Source: HuggingFace `tasksource/esci` — pre-joined version of Amazon's Shopping
-Queries Dataset that merges examples + product metadata.
+Source: `tasksource/esci` on Hugging Face, Amazon's Shopping Queries Dataset with the product data
+joined to each (query, product) pair.
 """
 
+import argparse
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from datasets import load_dataset
+from huggingface_hub import snapshot_download
 from rich.console import Console
 
 from ..config import (
@@ -24,13 +22,42 @@ from ..config import (
     ESCI_LOCALE,
     ESCI_SEED,
     ESCI_TARGET_QUERIES,
+    REVISIONS,
 )
 
 console = Console()
 
+PRODUCT_COLUMNS = [
+    "product_id",
+    "product_title",
+    "product_description",
+    "product_bullet_point",
+    "product_brand",
+    "product_color",
+]
+
+
+def read_english_pairs() -> pd.DataFrame:
+    """Download the train split (1.8 GB) and read the English (query, product) pairs.
+
+    `small_version` marks the reduced version of ESCI, without the queries that its authors
+    considered easy. The filter keeps the memory at 3 GB. The whole split needs 12 GB.
+    """
+    folder = snapshot_download(
+        ESCI_HF_DATASET,
+        repo_type="dataset",
+        revision=REVISIONS.get(ESCI_HF_DATASET),
+        allow_patterns="data/train-*.parquet",
+    )
+    return pd.read_parquet(
+        sorted(Path(folder, "data").glob("train-*.parquet")),
+        columns=["query_id", "query", "esci_label", *PRODUCT_COLUMNS],
+        filters=[("product_locale", "==", ESCI_LOCALE), ("small_version", "==", 1)],
+    )
+
 
 def build_product_text(row: pd.Series) -> str:
-    """Build composite product text for search indexing."""
+    """Join title, brand, bullet points and the start of the description into one text."""
     parts = []
     if pd.notna(row.get("product_title")):
         parts.append(str(row["product_title"]))
@@ -39,87 +66,48 @@ def build_product_text(row: pd.Series) -> str:
     if pd.notna(row.get("product_bullet_point")):
         parts.append(str(row["product_bullet_point"]))
     if pd.notna(row.get("product_description")):
-        parts.append(str(row["product_description"])[:500])  # Truncate long descriptions
+        parts.append(str(row["product_description"])[:500])
     return " ".join(parts)
 
 
-def main():
-    """Download and sample the ESCI dataset."""
-    console.print("[bold]Downloading Amazon ESCI dataset...[/bold]")
-    console.print("This will download from HuggingFace and sample a subset.\n")
+def write_sample(pairs: pd.DataFrame, folder: Path, n_queries: int, seed: int) -> None:
+    """Draw queries at random and write their products, texts and labels as JSONL files."""
+    all_queries = pairs["query_id"].unique()
+    rng = np.random.default_rng(seed)
+    drawn = rng.choice(all_queries, size=min(n_queries, len(all_queries)), replace=False)
+    sample = pairs[pairs["query_id"].isin(drawn)]
 
-    output_dir = Path(ESCI_DIR)
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    # 1. Load from HuggingFace (streams ~2.5GB, caches locally)
-    console.print("Loading Amazon ESCI dataset from HuggingFace...")
-    ds = load_dataset(
-        ESCI_HF_DATASET, revision="8113b17a5d4099e20243282c926f1bc1a08a4d13", split="train"
-    )  # tasksource/esci has single split
-    df = ds.to_pandas()
-
-    # 2. Filter to English locale
-    df = df[df["product_locale"] == ESCI_LOCALE].copy()
-    console.print(f"  English-locale rows: {len(df):,}")
-
-    # 3. Filter to "hard" queries (small_version flag)
-    if "small_version" in df.columns:
-        df = df[df["small_version"] == 1].copy()
-        console.print(f"  After small_version filter: {len(df):,}")
-
-    # 4. Sample queries
-    unique_queries = df["query_id"].unique()
-    n_sample = min(ESCI_TARGET_QUERIES, len(unique_queries))
-
-    rng = np.random.default_rng(ESCI_SEED)
-    sampled_query_ids = rng.choice(unique_queries, size=n_sample, replace=False)
-
-    df_sample = df[df["query_id"].isin(sampled_query_ids)].copy()
-    console.print(f"  Sampled {n_sample} queries → {len(df_sample):,} (query, product) pairs")
-
-    # 5. Build corpus (unique products)
-    product_cols = [
-        "product_id",
-        "product_title",
-        "product_description",
-        "product_bullet_point",
-        "product_brand",
-        "product_color",
-    ]
-    available_cols = [c for c in product_cols if c in df_sample.columns]
-    corpus_df = df_sample[available_cols].drop_duplicates(subset=["product_id"])
-
-    # Build composite product_text for search
-    corpus_df = corpus_df.copy()
-    corpus_df["product_text"] = corpus_df.apply(build_product_text, axis=1)
-    console.print(f"  Unique products in sample: {len(corpus_df):,}")
-
-    # 6. Build queries
-    queries_df = df_sample[["query_id", "query"]].drop_duplicates(subset=["query_id"])
-
-    # 7. Build qrels with graded relevance
-    qrels_df = df_sample[["query_id", "product_id", "esci_label"]].copy()
-    qrels_df["relevance"] = qrels_df["esci_label"].map(ESCI_LABEL_MAP)
-
-    # 8. Print label distribution (sanity check)
-    label_dist = qrels_df["esci_label"].value_counts()
-    console.print("\n  Label distribution in sample:")
-    for label, count in label_dist.items():
-        pct = count / len(qrels_df) * 100
-        gain = ESCI_LABEL_MAP.get(label, 0)
-        console.print(f"    {label:12s} (gain={gain}): {count:6,} ({pct:.1f}%)")
-
-    # 9. Save as JSONL
-    corpus_df.to_json(output_dir / "corpus.jsonl", orient="records", lines=True)
-    queries_df.to_json(output_dir / "queries.jsonl", orient="records", lines=True)
-    qrels_df[["query_id", "product_id", "relevance"]].to_json(
-        output_dir / "qrels.jsonl", orient="records", lines=True
+    products = sample[PRODUCT_COLUMNS].drop_duplicates(subset=["product_id"])
+    products = products.assign(product_text=products.apply(build_product_text, axis=1))
+    queries = sample[["query_id", "query"]].drop_duplicates(subset=["query_id"])
+    labels = sample[["query_id", "product_id"]].assign(
+        relevance=sample["esci_label"].map(ESCI_LABEL_MAP)
     )
 
-    console.print(f"\n[bold green]✓ Saved to {output_dir}/[/bold green]")
-    console.print(f"  corpus.jsonl:  {len(corpus_df):,} products")
-    console.print(f"  queries.jsonl: {len(queries_df):,} queries")
-    console.print(f"  qrels.jsonl:   {len(qrels_df):,} judgments")
+    folder.mkdir(parents=True, exist_ok=True)
+    products.to_json(folder / "corpus.jsonl", orient="records", lines=True)
+    queries.to_json(folder / "queries.jsonl", orient="records", lines=True)
+    labels.to_json(folder / "qrels.jsonl", orient="records", lines=True)
+
+    # The source repeats some pairs with the product text of another country.
+    pairs_once = sample.drop_duplicates(subset=["query_id", "product_id"])
+    console.print(
+        f"{folder}: {len(products):,} products, {len(queries):,} queries, "
+        f"{len(pairs_once):,} labels",
+        soft_wrap=True,
+    )
+    for label, share in pairs_once["esci_label"].value_counts(normalize=True).items():
+        console.print(f"  {label:10} (grade {ESCI_LABEL_MAP[label]}): {share:.1%}")
+
+
+def main() -> None:
+    """Download the dataset and write the sample to `data/esci_sample/`."""
+    argparse.ArgumentParser(
+        description="Download Amazon ESCI (1.8 GB) and write a sample of 500 queries (24 MB) "
+        "to data/esci_sample/."
+    ).parse_args()
+    console.print(f"Downloading {ESCI_HF_DATASET} from Hugging Face (1.8 GB, once)...")
+    write_sample(read_english_pairs(), ESCI_DIR, ESCI_TARGET_QUERIES, ESCI_SEED)
 
 
 if __name__ == "__main__":

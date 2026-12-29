@@ -1,12 +1,4 @@
-"""
-Retrieval and reranking stages for the search ranking stack.
-
-Stage 1a: BM25 sparse retrieval
-Stage 1b: Dense bi-encoder retrieval
-Stage 1c: Hybrid RRF fusion
-Stage 2:  Cross-encoder reranking
-Stage 3:  LLM listwise reranking
-"""
+"""The five stages, one file each, in the order in which they run."""
 
 from .s01_bm25 import run_bm25
 from .s02_dense import run_dense
@@ -16,8 +8,8 @@ from .s05_llm_rerank import run_llm_rerank
 
 __all__ = [
     "run_bm25",
+    "run_cross_encoder",
     "run_dense",
     "run_hybrid_rrf",
-    "run_cross_encoder",
     "run_llm_rerank",
 ]

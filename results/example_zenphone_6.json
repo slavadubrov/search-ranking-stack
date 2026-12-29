@@ -1,0 +1,336 @@
+{
+ "query": "zenphone 6",
+ "ndcg_at_10": {
+  "BM25": 0.0589,
+  "Dense Bi-Encoder": 0.5152,
+  "Hybrid (RRF)": 0.1616,
+  "+ Cross-Encoder": 0.7205,
+  "+ LLM Reranker": 0.723
+ },
+ "products": [
+  {
+   "product_id": "B07VZX9CRV",
+   "title": "ASUS ZenFone 6 (ZS630KL-S855-6G64G-BK) - 6.4” FHD+ 2340x1080 All-Screen NanoEdge Display - 48MP Flip Camera – 6GB RAM - 64GB Storage - LTE Unlocked Dual SIM Cell Phone - US Warranty - Black",
+   "label": "Exact",
+   "ranks": {
+    "BM25": null,
+    "Dense Bi-Encoder": 9,
+    "Hybrid (RRF)": 23,
+    "+ Cross-Encoder": 1,
+    "+ LLM Reranker": 1
+   }
+  },
+  {
+   "product_id": "B07SGBKX2C",
+   "title": "for Asus Zenfone 6 ZS630KL Premium Screen Protector Tempered Glass, [2PACK] 2.5D 9H Hardness Ultra Clear Screen Protective Film Glass for Asus Zenfone 6 ZS630KL",
+   "label": "Complement",
+   "ranks": {
+    "BM25": 84,
+    "Dense Bi-Encoder": 5,
+    "Hybrid (RRF)": 4,
+    "+ Cross-Encoder": 3,
+    "+ LLM Reranker": 2
+   }
+  },
+  {
+   "product_id": "B07CLT3BDN",
+   "title": "ASUS ZenFone 5Z (ZS620KL-S845-6G64G) - 6.2” FHD+ 2160x1080 display - 6GB RAM - 64GB storage - LTE Unlocked Dual SIM Cell Phone - US Warranty - Midnight Blue",
+   "label": "Substitute",
+   "ranks": {
+    "BM25": null,
+    "Dense Bi-Encoder": 3,
+    "Hybrid (RRF)": 12,
+    "+ Cross-Encoder": 4,
+    "+ LLM Reranker": 3
+   }
+  },
+  {
+   "product_id": "B07CKVCV3F",
+   "title": "ASUS ZenFone 5Q (ZC600KL-S630-4G-64G-WH) - 6” FHD 2160x1080 display - Quad-camera - 4GB RAM - 64GB storage - LTE Unlocked Dual SIM Cell Phone - US Warranty - White",
+   "label": "Substitute",
+   "ranks": {
+    "BM25": null,
+    "Dense Bi-Encoder": 8,
+    "Hybrid (RRF)": 20,
+    "+ Cross-Encoder": 6,
+    "+ LLM Reranker": 4
+   }
+  },
+  {
+   "product_id": "B076PZCY2D",
+   "title": "Asus ZenFone 4 Pro (ZS551KL) 6GB/ 64GB 5.5-Inches 4G LTE Dual Sim Factory Unlocked (Moonlight White)",
+   "label": "Substitute",
+   "ranks": {
+    "BM25": null,
+    "Dense Bi-Encoder": 12,
+    "Hybrid (RRF)": 28,
+    "+ Cross-Encoder": 8,
+    "+ LLM Reranker": 5
+   }
+  },
+  {
+   "product_id": "B08JPD8LNW",
+   "title": "Unlocked Android Phones, CUBOT C30 8GB RAM/128GB 4G Dual SIM Unlocked Cell Phone, 6.4\" FHD+ Screen, AT&T, GSM, T-Mobile, International Smartphone, Android 10, 4200mAh Battery, Midnight Green",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": null,
+    "Dense Bi-Encoder": 23,
+    "Hybrid (RRF)": 48,
+    "+ Cross-Encoder": 9,
+    "+ LLM Reranker": 6
+   }
+  },
+  {
+   "product_id": "B0876FRB3C",
+   "title": "Luxury Square Blu-ray Bohemian Ethnic Style Frame Case for iPhone 6 7 8 Plus xr xs max x 11 Soft Silicon Phone for Samsung Cover-Shell and Ring-for iPhone 6 6S",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": 24,
+    "Dense Bi-Encoder": 17,
+    "Hybrid (RRF)": 2,
+    "+ Cross-Encoder": 10,
+    "+ LLM Reranker": 7
+   }
+  },
+  {
+   "product_id": "B07SG2N4Q6",
+   "title": "anccer Compatible for Asus Zenfone 6 ZS630KL Case, Zenfone 6Z Case [Colorful Series] [Ultra Thin] PC Material Slim Cover for Zenfone 6/6Z ZS630KL (Red)",
+   "label": "Complement",
+   "ranks": {
+    "BM25": null,
+    "Dense Bi-Encoder": 1,
+    "Hybrid (RRF)": 8,
+    "+ Cross-Encoder": 2,
+    "+ LLM Reranker": 8
+   }
+  },
+  {
+   "product_id": "B07T34TWF3",
+   "title": "Asus Zenfone 6 Case, Asus Zenfone 6 ZS630KL Case, Bettop Anti-Fingerprint Shockproof Anti-Slip Flexible Soft TPU Unique PU Leather Texture Case for Asus Zenfone 6 (Blue)",
+   "label": "Complement",
+   "ranks": {
+    "BM25": 2,
+    "Dense Bi-Encoder": 6,
+    "Hybrid (RRF)": 1,
+    "+ Cross-Encoder": 5,
+    "+ LLM Reranker": 9
+   }
+  },
+  {
+   "product_id": "B07TSQFD7X",
+   "title": "ASUS ZenScreen Go MB16AHP 15.6\" Portable Monitor Full HD IPS Eye Care with Micro HDMI USB Type-C",
+   "label": "Exact",
+   "ranks": {
+    "BM25": null,
+    "Dense Bi-Encoder": 20,
+    "Hybrid (RRF)": 42,
+    "+ Cross-Encoder": 7,
+    "+ LLM Reranker": 10
+   }
+  },
+  {
+   "product_id": "B0813PF4RT",
+   "title": "Luxury Square Blu ray Bohemian Ethnic Style Frame Case for iPhone 6 7 8 Plus xr xs max x 11 Soft Silicon Phone for Samsung Cover,for Samsung Note 9,2-Z",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": 52,
+    "Dense Bi-Encoder": 45,
+    "Hybrid (RRF)": 6,
+    "+ Cross-Encoder": 12,
+    "+ LLM Reranker": 12
+   }
+  },
+  {
+   "product_id": "B08BHYQJ4M",
+   "title": "Blu-Ray Colorful Pattern Flower Phone Case for iPhone X 6 6S 7 8 Plus Fashion Glossy Planet Universe Series Back Cover-10-for iPhone 7",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": 28,
+    "Dense Bi-Encoder": 15,
+    "Hybrid (RRF)": 3,
+    "+ Cross-Encoder": 13,
+    "+ LLM Reranker": 13
+   }
+  },
+  {
+   "product_id": "B07GS272K7",
+   "title": "ASUS ZS600KL-S845-8G128G ROG Gaming Smartphone 6\" FHD+ 2160x1080 90Hz Display - Qualcomm SD 845 - 8GB RAM/128GB Storage - LTE Unlocked Dual SIM (GSM Only), Black",
+   "label": "Substitute",
+   "ranks": {
+    "BM25": null,
+    "Dense Bi-Encoder": 10,
+    "Hybrid (RRF)": 24,
+    "+ Cross-Encoder": 14,
+    "+ LLM Reranker": 14
+   }
+  },
+  {
+   "product_id": "B07YZCYG4H",
+   "title": "Luxury Square Blu ray Bohemian Ethnic Style Frame Case for iPhone 6 7 8 Plus xr xs max x 11 Soft Silicon Phone for Samsung Cover,for Samsung S10e,1",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": 51,
+    "Dense Bi-Encoder": 73,
+    "Hybrid (RRF)": 7,
+    "+ Cross-Encoder": 15,
+    "+ LLM Reranker": 15
+   }
+  },
+  {
+   "product_id": "B08BJ4ZT55",
+   "title": "Leopard Print Blu-ray Phone Case for iPhone 11 11Pro 11Pro Max Case for iPhone 6 6S 7 8 Plus X Soft IMD Back Cover Cases Coque-for iPhone XR-",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": 12,
+    "Dense Bi-Encoder": 67,
+    "Hybrid (RRF)": 5,
+    "+ Cross-Encoder": 20,
+    "+ LLM Reranker": 20
+   }
+  },
+  {
+   "product_id": "B077WLQWX7",
+   "title": "ZTE Axon M Z999 Unlocked GSM Smartphone w/ 20MP Camera and Foldable Dual Screens (for Multi-Tasking) - Carbon Black",
+   "label": "Substitute",
+   "ranks": {
+    "BM25": null,
+    "Dense Bi-Encoder": 7,
+    "Hybrid (RRF)": 19,
+    "+ Cross-Encoder": 22,
+    "+ LLM Reranker": 22
+   }
+  },
+  {
+   "product_id": "B08SVRLPJD",
+   "title": "Youngever 6 Pack Heavy Duty Plastic Two Pocket Folders, Binder Dividers with Pocket, 3 Hole Punch Folder with Notches, Binder Folders",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": 6,
+    "Dense Bi-Encoder": null,
+    "Hybrid (RRF)": 17,
+    "+ Cross-Encoder": 25,
+    "+ LLM Reranker": 25
+   }
+  },
+  {
+   "product_id": "B082FKBB1J",
+   "title": "Youngever 6 Pack Heavy Duty Plastic Two Pocket Folders, Heavy Duty Plastic 2 Pocket Folder (Rainbow Colors)",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": 1,
+    "Dense Bi-Encoder": null,
+    "Hybrid (RRF)": 9,
+    "+ Cross-Encoder": 26,
+    "+ LLM Reranker": 26
+   }
+  },
+  {
+   "product_id": "B0894FKWTZ",
+   "title": "ZHINAN Wireless Bluetooth Speaker, Vintage Stereo Phonograph Shape Radio | Retro Gramophone Speaker Classic MP3 Music Player with AM FM TF Card Slot for Home, Dorm Room, Kitchen, Bathroom, Car",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": null,
+    "Dense Bi-Encoder": 4,
+    "Hybrid (RRF)": 15,
+    "+ Cross-Encoder": 27,
+    "+ LLM Reranker": 27
+   }
+  },
+  {
+   "product_id": "B06ZZY5R2Y",
+   "title": "SimpleHouseware 6 Trays Desktop Document Letter Tray Organizer, Silver",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": 7,
+    "Dense Bi-Encoder": null,
+    "Hybrid (RRF)": 18,
+    "+ Cross-Encoder": 29,
+    "+ LLM Reranker": 29
+   }
+  },
+  {
+   "product_id": "B076SZ62X2",
+   "title": "Hikig Car Headrest Mount Holder for Kids All Kindle Fire - Kindle Fire HD 6 / HD 7 / HD X7 / HD X9 / HD 6 (2014) / HD 7 (2014) / HD 6 (Kid Edition) / HD 7 (Kid Edition) / New Fire 7 / HD 8 / HD 10",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": 5,
+    "Dense Bi-Encoder": null,
+    "Hybrid (RRF)": 16,
+    "+ Cross-Encoder": 30,
+    "+ LLM Reranker": 30
+   }
+  },
+  {
+   "product_id": "B07Q5HZY8Y",
+   "title": "Pufai Super Slim Cigarette Filters White Cartridge Filter Tips Convert 6 mm to 5 mm 350 Pieces",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": 4,
+    "Dense Bi-Encoder": null,
+    "Hybrid (RRF)": 14,
+    "+ Cross-Encoder": 32,
+    "+ LLM Reranker": 32
+   }
+  },
+  {
+   "product_id": "B004TGAGIW",
+   "title": "Kneipp 6 Piece Herbal Bath Oil Set, 6 x 20 Milliliter Bottles",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": 3,
+    "Dense Bi-Encoder": null,
+    "Hybrid (RRF)": 11,
+    "+ Cross-Encoder": 34,
+    "+ LLM Reranker": 34
+   }
+  },
+  {
+   "product_id": "B07ZKL86J1",
+   "title": "SIQUK 24 Packs Polishing Bonnet Pads (5 to 6 Inches) Including 12 Packs Microfiber Car Polishing Bonnet 4 Packs Waxing Bonnet 6 Packs Non-Woven Buffing pad and 2 Packs Cotton Bonnet for Car Polisher",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": 8,
+    "Dense Bi-Encoder": null,
+    "Hybrid (RRF)": 21,
+    "+ Cross-Encoder": 36,
+    "+ LLM Reranker": 36
+   }
+  },
+  {
+   "product_id": "B07NSSBXYY",
+   "title": "Z06s for Everyone",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": null,
+    "Dense Bi-Encoder": 2,
+    "Hybrid (RRF)": 10,
+    "+ Cross-Encoder": 38,
+    "+ LLM Reranker": 38
+   }
+  },
+  {
+   "product_id": "B07KM3WHMH",
+   "title": "Youngever 12 Pack Plastic Pocket Folders - Heavy Duty Plastic 2 Pocket Folder, in 6 Colors",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": 10,
+    "Dense Bi-Encoder": null,
+    "Hybrid (RRF)": 25,
+    "+ Cross-Encoder": 42,
+    "+ LLM Reranker": 42
+   }
+  },
+  {
+   "product_id": "B07N7Q867S",
+   "title": "Abutilon Central Vac Vacuum 6 ft Electric Power Hose Cord Nutone Pigtail 0253B-000",
+   "label": "Not judged",
+   "ranks": {
+    "BM25": 9,
+    "Dense Bi-Encoder": null,
+    "Hybrid (RRF)": 22,
+    "+ Cross-Encoder": 47,
+    "+ LLM Reranker": 47
+   }
+  }
+ ]
+}

@@ -1,110 +1,78 @@
 """
-Stage 1b: Dense Bi-Encoder Retrieval
+Stage 1b: Embeddings (dense bi-encoder)
 
-Semantic retrieval using sentence embeddings.
-Catches what BM25 misses via vocabulary mismatch.
-
-Model: all-MiniLM-L6-v2 (22M params, fast, no GPU needed)
+Turns each product and each query into a vector and returns the products with the most similar
+vectors. Different words can match, for example "sneakers" and "running shoes".
 """
 
+import hashlib
+import json
 import time
+from pathlib import Path
 
 import numpy as np
 from rich.console import Console
 from sentence_transformers import SentenceTransformer
 
-from ..config import BI_ENCODER_MODEL, CORPUS_EMBEDDINGS_PATH, TOP_K_RETRIEVAL
-from ..data_loader import ESCIData
+from ..config import BI_ENCODER_MODEL, REVISIONS, TOP_K_RETRIEVAL
+from ..data_loader import ESCIData, Ranking
 
 console = Console()
 
 
-def run_dense(
-    data: ESCIData,
-    top_k: int = TOP_K_RETRIEVAL,
-    use_cache: bool = True,
-) -> dict[str, dict[str, float]]:
+def embed_products(model: SentenceTransformer, data: ESCIData) -> np.ndarray:
+    """Return one vector of length 1 per product, in the order of `data.corpus`.
+
+    The vectors are stored next to the data, with a hash of the model and the products. If one of
+    them changes, the hash differs and the products are encoded again.
     """
-    Run dense bi-encoder retrieval.
+    path = Path(data.folder) / "corpus_embeddings.npz"
+    revision = REVISIONS.get(BI_ENCODER_MODEL)
+    content = json.dumps([BI_ENCODER_MODEL, revision, list(data.corpus.items())])
+    content_hash = hashlib.sha256(content.encode()).hexdigest()
 
-    Args:
-        data: BEIRData containing corpus, queries, qrels
-        top_k: Number of documents to retrieve per query
-        use_cache: Whether to cache/load corpus embeddings
+    if path.exists():
+        with np.load(path) as stored:
+            if str(stored["content_hash"]) == content_hash:
+                console.print(f"  Products: vectors loaded from {path.name}")
+                return stored["vectors"]
 
-    Returns:
-        results: {query_id: {doc_id: cosine_similarity_score}}
-    """
-    console.print(
-        f"\n[bold cyan]Stage 1b: Dense Bi-Encoder Retrieval ({BI_ENCODER_MODEL})[/bold cyan]"
-    )
-
-    # Load model
-    model = SentenceTransformer(
-        BI_ENCODER_MODEL, revision="1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
-    )
-
-    doc_ids = list(data.corpus.keys())
-    doc_texts = [data.corpus[doc_id] for doc_id in doc_ids]
-
-    # Encode documents (or load from cache)
-    if use_cache and CORPUS_EMBEDDINGS_PATH.exists():
-        console.print(f"  Loading cached embeddings from {CORPUS_EMBEDDINGS_PATH.name}...")
-        corpus_embeddings = np.load(CORPUS_EMBEDDINGS_PATH)
-    else:
-        console.print(f"  Encoding {len(data.corpus):,} documents...", end=" ")
-        start = time.time()
-
-        corpus_embeddings = model.encode(
-            doc_texts,
-            batch_size=128,
-            show_progress_bar=True,
-            normalize_embeddings=True,  # Enables cosine sim via dot product
-            convert_to_numpy=True,
-        )
-
-        encode_time = time.time() - start
-        console.print(f"done ({encode_time:.1f}s)")
-
-        # Cache embeddings
-        if use_cache:
-            np.save(CORPUS_EMBEDDINGS_PATH, corpus_embeddings)
-            console.print(f"  [dim]Cached embeddings to {CORPUS_EMBEDDINGS_PATH.name}[/dim]")
-
-    # Encode queries
-    console.print(f"  Encoding {len(data.queries):,} queries...", end=" ")
     start = time.time()
+    vectors = model.encode(
+        list(data.corpus.values()),
+        batch_size=128,
+        show_progress_bar=True,
+        normalize_embeddings=True,  # the dot product is then the cosine similarity
+        convert_to_numpy=True,
+    )
+    np.savez(path, vectors=vectors, content_hash=content_hash)
+    console.print(
+        f"  Products: {len(vectors):,}, {time.time() - start:.1f}s, stored in {path.name}"
+    )
+    return vectors
 
-    query_texts = list(data.queries.values())
-    query_ids = list(data.queries.keys())
 
-    query_embeddings = model.encode(
-        query_texts,
+def run_dense(data: ESCIData, top_k: int = TOP_K_RETRIEVAL) -> Ranking:
+    """Return the `top_k` products with the highest cosine similarity for each query."""
+    console.print(f"\n[bold cyan]Stage 1b: Embeddings ({BI_ENCODER_MODEL})[/bold cyan]")
+    model = SentenceTransformer(BI_ENCODER_MODEL, revision=REVISIONS.get(BI_ENCODER_MODEL))
+    product_vectors = embed_products(model, data)
+
+    start = time.time()
+    query_vectors = model.encode(
+        list(data.queries.values()),
         batch_size=128,
         show_progress_bar=False,
         normalize_embeddings=True,
         convert_to_numpy=True,
     )
+    similarity = np.dot(query_vectors, product_vectors.T)
 
-    query_time = time.time() - start
-    console.print(f"done ({query_time:.1f}s)")
+    product_ids = list(data.corpus)
+    results: Ranking = {}
+    for query_id, scores in zip(data.queries, similarity, strict=True):
+        best = np.argsort(scores)[::-1][:top_k]
+        results[query_id] = {product_ids[i]: float(scores[i]) for i in best}
 
-    # Compute similarities
-    console.print("  Computing similarities...", end=" ")
-    start = time.time()
-
-    # With normalized embeddings, cosine similarity = dot product
-    similarity_matrix = np.dot(query_embeddings, corpus_embeddings.T)
-
-    sim_time = time.time() - start
-    console.print(f"done ({sim_time:.2f}s)")
-
-    # Extract top-k for each query
-    results: dict[str, dict[str, float]] = {}
-
-    for i, query_id in enumerate(query_ids):
-        scores = similarity_matrix[i]
-        top_indices = np.argsort(scores)[::-1][:top_k]
-        results[query_id] = {doc_ids[idx]: float(scores[idx]) for idx in top_indices}
-
+    console.print(f"  Queries: {len(results):,}, {time.time() - start:.1f}s")
     return results

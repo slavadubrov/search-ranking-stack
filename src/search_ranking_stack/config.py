@@ -1,49 +1,18 @@
-"""
-Configuration constants for the search ranking stack.
-Paths, model names, and hyperparameters.
-"""
+"""Settings: paths, models, and how many products each stage reads."""
 
 import os
 from pathlib import Path
 
-# Load environment variables from .env file
-try:
-    from dotenv import load_dotenv
+from dotenv import load_dotenv
 
-    load_dotenv()
-except ImportError:
-    pass  # python-dotenv not installed, use environment variables directly
-
-
-def _find_project_root() -> Path:
-    """Find the project root by looking for pyproject.toml."""
-    # Start from the config.py file location
-    current = Path(__file__).resolve().parent
-
-    # Walk up until we find pyproject.toml
-    for _ in range(10):  # Max 10 levels up
-        if (current / "pyproject.toml").exists():
-            return current
-        parent = current.parent
-        if parent == current:  # Hit filesystem root
-            break
-        current = parent
-
-    # Fallback: use cwd if we can't find it
-    return Path.cwd()
-
+load_dotenv()
 
 # --- Paths ---
-PROJECT_ROOT = _find_project_root()
-DATA_DIR = PROJECT_ROOT / "data"
-ESCI_DIR = DATA_DIR / "esci_sample"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+ESCI_DIR = PROJECT_ROOT / "data" / "esci_sample"
 RESULTS_DIR = PROJECT_ROOT / "results"
 
-# Ensure directories exist
-ESCI_DIR.mkdir(parents=True, exist_ok=True)
-RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-
-# --- ESCI Dataset ---
+# --- ESCI dataset ---
 ESCI_HF_DATASET = "tasksource/esci"
 ESCI_LOCALE = "us"
 ESCI_TARGET_QUERIES = 500
@@ -54,20 +23,25 @@ ESCI_LABEL_MAP = {"Exact": 3, "Substitute": 2, "Complement": 1, "Irrelevant": 0}
 BI_ENCODER_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 CROSS_ENCODER_MODEL = "cross-encoder/ms-marco-MiniLM-L12-v2"
 LLM_MODEL_LOCAL = "Qwen/Qwen2.5-1.5B-Instruct"
-LLM_MODEL_API = "claude-haiku-4-5-20251001"
+LLM_MODEL_API = "claude-haiku-5-5"
 
-# Ollama configuration
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 
-# --- Retrieval Parameters ---
-TOP_K_RETRIEVAL = 100  # Number of candidates from retrieval stage
-TOP_K_RERANK_CE = 50  # Number of candidates for cross-encoder reranking
-TOP_K_RERANK_LLM = 10  # Number of candidates for LLM listwise reranking
-RRF_K = 60  # Reciprocal Rank Fusion constant (Cormack et al. 2009)
+# The Git commit of each download on Hugging Face, so that a later upload cannot change the results.
+# A model that is not in this list is loaded in its newest version.
+REVISIONS = {
+    "tasksource/esci": "8113b17a5d4099e20243282c926f1bc1a08a4d13",
+    "sentence-transformers/all-MiniLM-L6-v2": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "cross-encoder/ms-marco-MiniLM-L12-v2": "7b0235231ca2674cb8ca8f022859a6eba2b1c968",
+    "Qwen/Qwen2.5-1.5B-Instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+}
 
-# Embedding cache
-CORPUS_EMBEDDINGS_PATH = ESCI_DIR / "corpus_embeddings.npy"
+# --- How many products each stage reads ---
+TOP_K_RETRIEVAL = 100  # BM25, embeddings and fusion return this many per query
+TOP_K_RERANK_CE = 50  # the cross-encoder puts this many in a new order
+TOP_K_RERANK_LLM = 10  # the LLM puts this many in a new order
+RRF_K = 60  # constant of reciprocal rank fusion (Cormack et al. 2009)
 
-# --- Evaluation ---
+# --- Scores ---
 EVAL_METRICS = {"ndcg_cut_10", "recip_rank", "recall_100"}
